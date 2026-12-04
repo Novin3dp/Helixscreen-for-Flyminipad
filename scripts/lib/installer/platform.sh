@@ -207,6 +207,18 @@ detect_platform() {
     arch=$(uname -m)
     kernel=$(uname -r)
 
+    # FLY Mini Pad runs FlyOS-Fast on ARMv7. Match its exact OS ID before other
+    # ARMv7 kernels shared with COSMOS, K2 and AD5M.
+    local os_release_file flyos_id
+    os_release_file="${OS_RELEASE_FILE:-/etc/os-release}"
+    if [ "$arch" = "armv7l" ] && [ -r "$os_release_file" ]; then
+        flyos_id=$(sed -n 's/^ID=//p' "$os_release_file" | head -n 1 | sed 's/^"//;s/"$//;s/\r$//')
+        if [ "$flyos_id" = "flyos-fast" ]; then
+            echo "flyminipad"
+            return 0
+        fi
+    fi
+
     # Check for Elegoo Centauri Carbon running OpenCentauri COSMOS firmware.
     # MUST come before AD5M check — both are armv7l with kernel 5.4.61.
     # COSMOS replaces the stock Tina/OpenWrt userland with a Yocto-based rootfs
@@ -423,6 +435,10 @@ get_download_platform() {
     # upload step in .github/workflows/release.yml), so the board name is the
     # one download name every release carries.
     case "$detected" in
+        flyminipad)
+            # Reuse the existing ARM32 package; runtime board detection remains FlyOS-specific.
+            echo "cc1"
+            ;;
         m1)
             # Artillery M1 Pro is a Debian SBC. The pi/pi32 binary runs as-is.
             # Pick the variant matching the device's userspace bitness.
@@ -1236,6 +1252,20 @@ set_install_paths() {
         INIT_SYSTEM="sysv"
         log_info "Platform: Elegoo Centauri Carbon (COSMOS)"
         log_info "Install directory: ${INSTALL_DIR}"
+    elif [ "$platform" = "flyminipad" ]; then
+        # /data is writable; keep the program payload and durable user state separate.
+        INSTALL_DIR="/data/helixscreen"
+        STATE_DIR="/data/helixscreen-state"
+        STALE_CACHE_DIRS="/data/helixscreen/cache"
+        INIT_SCRIPT_DEST=""
+        PREVIOUS_UI_SCRIPT=""
+        KLIPPER_USER="root"
+        KLIPPER_GROUP="root"
+        KLIPPER_HOME="/root"
+        KLIPPER_CONFIG_DIR="/data/helixscreen-state/config"
+        SERVICE_NAME="helixscreen-flyminipad"
+        log_info "Platform: Mellow FLY Mini Pad (FlyOS-Fast)"
+        log_info "Install directory: ${INSTALL_DIR}"
     elif [ "$platform" = "snapmaker-u1" ]; then
         # Snapmaker U1: klipper runs as user 'lava', printer_data lives at
         # /home/lava/printer_data. HelixScreen itself runs as root, but
@@ -1395,6 +1425,7 @@ resolve_platform_hook_key() {
         k1)            platform_hook="k1" ;;
         k2)            platform_hook="k2" ;;
         cc1)           platform_hook="cc1" ;;
+        flyminipad)    platform_hook="flyminipad" ;;
         m1)            platform_hook="m1" ;;
         ad5x)          platform_hook="ad5x" ;;
         snapmaker-u1)  platform_hook="snapmaker-u1" ;;
@@ -1428,7 +1459,7 @@ resolve_platform_hook_key() {
 # These are the files users may want to edit from Fluidd/Mainsail, and that
 # the app writes to at runtime. All other files in INSTALL_DIR/config/ are
 # static assets reinstalled on each update.
-HELIX_USER_CONFIG_FILES="settings.json helixscreen.env .disabled_services tool_spools.json pending_remap.json crash_history.json user_filaments.json .webcams_backup.json .camera_migrated .klipper_includes .k2cam_webcam_disabled .seeded_settings .platform_hook .nginx_webcam_accesslog .nginx_remote_screen .remote_screen_route .install_source"
+HELIX_USER_CONFIG_FILES="settings.json helixscreen.env event_journal.json .disabled_services tool_spools.json pending_remap.json crash_history.json user_filaments.json .webcams_backup.json .camera_migrated .klipper_includes .k2cam_webcam_disabled .seeded_settings .platform_hook .nginx_webcam_accesslog .nginx_remote_screen .remote_screen_route .install_source"
 
 # User-writable config DIRECTORIES that live in printer_data/config/helixscreen/.
 #
@@ -1621,6 +1652,15 @@ setup_config_symlink() {
     pd_config="$(klipper_config_dir)"
     if [ -z "$pd_config" ] || [ -z "${INSTALL_DIR:-}" ]; then
         return 0
+    fi
+
+    # FlyOS has no conventional printer_data/config path. Create the durable
+    # /data-backed config directory before migrating user files from the payload.
+    if [ "${SERVICE_NAME:-}" = "helixscreen-flyminipad" ] && [ ! -d "$pd_config" ]; then
+        if ! mkdir -p "$pd_config"; then
+            log_warn "Could not create persistent FLY Mini Pad config dir: $pd_config"
+            return 0
+        fi
     fi
 
     local pd_helix="${pd_config}/helixscreen"
