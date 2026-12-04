@@ -1425,7 +1425,7 @@ bool parse_signed_release_manifest(const std::string& json_str, int sig_status,
 /// verified and carries the SHA-256 the download is checked against.
 bool release_is_verified(const UpdateChecker::ReleaseInfo& info);
 
-/// `https://github.com/prestonbrown/helixscreen/releases/download/<tag>/<file>`, or empty when
+/// `https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/<tag>/<file>`, or empty when
 /// @p tag is not `v` plus a version made only of letters, digits, '.' and '-'. The host and
 /// repository are fixed: nothing a GitHub API answer says can move where the file comes from.
 std::string github_release_asset_url(const std::string& tag, std::string_view file);
