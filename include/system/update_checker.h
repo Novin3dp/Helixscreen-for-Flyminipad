@@ -122,7 +122,8 @@ void request_update_manager_refresh(IMoonrakerClient& client, const std::string&
  */
 class UpdateChecker {
   public:
-    static constexpr const char* kDefaultR2BaseUrl = "https://releases.helixscreen.org";
+    // This fork checks GitHub Releases directly until a fork-owned R2 CDN is configured.
+    static constexpr const char* kDefaultR2BaseUrl = "";
 
     /**
      * @brief Release information from GitHub or a release manifest

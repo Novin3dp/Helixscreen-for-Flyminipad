@@ -11,7 +11,7 @@
 _HELIX_COMMON_SOURCED=1
 
 # Default configuration (can be overridden before sourcing)
-: "${GITHUB_REPO:=prestonbrown/helixscreen}"
+: "${GITHUB_REPO:=Novin3dp/Helixscreen-for-Flyminipad}"
 : "${INSTALL_DIR:=/opt/helixscreen}"
 : "${SERVICE_NAME:=helixscreen}"
 
@@ -22,15 +22,16 @@ _HELIX_COMMON_SOURCED=1
 # Pi: /opt/helixscreen
 # CC1 (COSMOS): /user-resource/helixscreen (/ is RO squashfs)
 # Snapmaker U1: /userdata/helixscreen
+# FLY Mini Pad: /data/helixscreen
 # shellcheck disable=SC2034  # consumed by uninstall.sh (sweep of all known install locations)
-HELIX_INSTALL_DIRS="/root/printer_software/helixscreen /opt/helixscreen /mnt/UDISK/helixscreen /usr/data/helixscreen /srv/helixscreen /user-resource/helixscreen /userdata/helixscreen"
+HELIX_INSTALL_DIRS="/root/printer_software/helixscreen /opt/helixscreen /mnt/UDISK/helixscreen /usr/data/helixscreen /srv/helixscreen /user-resource/helixscreen /userdata/helixscreen /data/helixscreen"
 
 # Where cache/ and logs/ live. Deliberately NOT inside an install root: the
 # payload is what an update replaces, and Moonraker's type:web entry rmtree()s
 # it first. Swept on uninstall, since nothing else ever removes them.
 # Mirrors kStateRoots in include/helix_install_roots.h.
 # shellcheck disable=SC2034  # consumed by uninstall.sh
-HELIX_STATE_DIRS="/mnt/UDISK/helixscreen-state /mnt/UDISK/helixscreen /data/.helixscreen /data/helixscreen /usr/data/helixscreen-state /user-resource/helixscreen-state /userdata/helixscreen-state /srv/helixscreen-state /opt/config/mod_data/helixscreen-state"
+HELIX_STATE_DIRS="/mnt/UDISK/helixscreen-state /mnt/UDISK/helixscreen /data/.helixscreen /data/helixscreen /data/helixscreen-state /usr/data/helixscreen-state /user-resource/helixscreen-state /userdata/helixscreen-state /srv/helixscreen-state /opt/config/mod_data/helixscreen-state"
 
 # Mounts release.sh's detect_rollback_dir() tries, in order, for an
 # off-partition update-backup when the install filesystem is too tight to

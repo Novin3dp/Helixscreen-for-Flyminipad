@@ -102,15 +102,15 @@ using json = nlohmann::json;
 namespace {
 
 constexpr const char* kGithubApiUrl =
-    "https://api.github.com/repos/prestonbrown/helixscreen/releases/latest";
+    "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases/latest";
 
 /// GitHub API URL for all releases (beta channel uses this)
 constexpr const char* kGithubReleasesUrl =
-    "https://api.github.com/repos/prestonbrown/helixscreen/releases";
+    "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases";
 
 /// Where a GitHub release's assets download from: `<prefix><tag>/<file>`.
 constexpr const char* kGithubDownloadPrefix =
-    "https://github.com/prestonbrown/helixscreen/releases/download/";
+    "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/";
 
 /// The largest body each update-check fetch reads. A response that declares or sends more is
 /// refused as a failed fetch, so a hostile or broken server never has the device buffer it.

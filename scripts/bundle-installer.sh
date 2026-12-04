@@ -120,7 +120,7 @@ set -eu
 export PATH="/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"
 
 # Configuration
-GITHUB_REPO="prestonbrown/helixscreen"
+GITHUB_REPO="Novin3dp/Helixscreen-for-Flyminipad"
 SERVICE_NAME="helixscreen"
 
 HEADER
