@@ -142,6 +142,7 @@ INITEOF
     SERVICE_NAME="helixscreen-flyminipad"
     KLIPPER_USER="root"
     KLIPPER_GROUP="root"
+    KLIPPER_CONFIG_DIR="$BATS_TEST_TMPDIR/data/config"
     cp "$WORKTREE_ROOT/config/helixscreen-flyminipad.service" "$INSTALL_DIR/config/"
     mock_command_script "systemctl" 'exit 0'
     setup_sudo_redirect
@@ -159,7 +160,7 @@ INITEOF
     SERVICE_NAME="helixscreen-flyminipad"
     HELIX_SYSTEMD_UNIT_DIR="$FAKE_SYSTEMD_DIR"
     HELIX_SELF_UPDATE=1
-    printf '[Service]\\nRestart=on-failure\\n' > "$FAKE_SYSTEMD_DIR/helixscreen-flyminipad.service"
+    printf '[Service]\nRestart=on-failure\n' > "$FAKE_SYSTEMD_DIR/helixscreen-flyminipad.service"
     mock_command_script "systemctl" 'exit 0'
 
     install_service_systemd

@@ -1182,6 +1182,7 @@ _mock_m1_gate() {
     [ "$STATE_DIR" = "/data/helixscreen-state" ]
     [ "$KLIPPER_CONFIG_DIR" = "/data/helixscreen-state/config" ]
     [ "$SERVICE_NAME" = "helixscreen-flyminipad" ]
+    [ "$INIT_SYSTEM" = "systemd" ]
     [ -z "$INIT_SCRIPT_DEST" ]
 
     run get_download_platform "flyminipad"
