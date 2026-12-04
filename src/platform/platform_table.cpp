@@ -49,7 +49,7 @@ const std::vector<Info> kPlatforms = {
     {"cc1", "Elegoo Centauri Carbon", true, kElf32, kLittleEndian, kEmArm, {}},
     // The AD5M asks for the zmod files and the Centauri Carbon has none; on a CC1 they
     // are 404s, which the collector skips.
-    {"armv7", "ARMv7 (AD5M / Centauri Carbon)", true, kElf32, kLittleEndian, kEmArm,
+    {"armv7", "ARMv7 (AD5M / CC1 / FLY Mini Pad)", true, kElf32, kLittleEndian, kEmArm,
      kZmodDiagnosticFiles},
     {"snapmaker-u1", "Snapmaker U1", true, kElf64, kLittleEndian, kEmAarch64, {}},
     // The K-Touch ships a firmware image, never an ELF release zip.
@@ -148,7 +148,7 @@ std::string current_key() {
     // The Klipper Mod buildroot build (ad5m-br) serves the AD5M alone.
     return "ad5m";
 #elif defined(HELIX_PLATFORM_ARMV7)
-    // One binary serves the AD5M and the Centauri Carbon; helix::board::current()
+    // One binary serves the AD5M, Centauri Carbon and FLY Mini Pad; helix::board::current()
     // tells them apart at runtime, as it does for the MIPS boards below.
     return "armv7";
 #elif defined(HELIX_PLATFORM_MIPS)

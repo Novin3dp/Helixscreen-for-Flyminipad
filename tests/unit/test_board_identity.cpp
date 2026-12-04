@@ -235,6 +235,14 @@ TEST_CASE("every Board has a row and its key round-trips", "[board]") {
     CHECK(seen == expected);
 }
 
+TEST_CASE("the unified ARMv7 release resolves the FLY Mini Pad to its CC1 archive alias",
+          "[board][update]") {
+    CHECK(helix::platform::packages_per_board("armv7"));
+    CHECK(helix::platform::package_asset_key("armv7", Board::FlyMiniPad) == "cc1");
+    CHECK(helix::platform::release_asset_keys("armv7", Board::FlyMiniPad) ==
+          std::vector<std::string>{"armv7", "cc1"});
+}
+
 TEST_CASE("board rows carry the spec's values", "[board]") {
     // Camera probe: false on every FlashForge board, whose kernel crashes when a camera
     // streamer is woken on v4l2_open.
