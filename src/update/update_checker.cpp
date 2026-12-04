@@ -1798,7 +1798,7 @@ UpdateChecker::repair_release_info(const std::string& install_root) {
     };
     json repaired = existing;
     repaired["project_name"] = sane_field("project_name", "helixscreen");
-    repaired["project_owner"] = sane_field("project_owner", "prestonbrown");
+    repaired["project_owner"] = sane_field("project_owner", "Novin3dp");
     repaired["version"] = sane_field("version", std::string("v") + HELIX_VERSION);
     repaired["asset_name"] = want;
 

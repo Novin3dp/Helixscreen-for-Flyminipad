@@ -292,7 +292,7 @@ TEST_CASE("a Beta check offers the stable release when it is newer than the beta
 namespace {
 
 constexpr const char* kGithubV99 =
-    "https://github.com/prestonbrown/helixscreen/releases/download/v99.0.0/release-manifest.json";
+    "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/v99.0.0/release-manifest.json";
 constexpr const char* kPiGithubZipSha =
     "0000000000000000000000000000000000000000000000000000000000000002";
 
@@ -356,7 +356,7 @@ TEST_CASE("GitHub fallback: a release's signed manifest makes it installable",
         CHECK(info.signature_verified);
         CHECK(info.sha256 == kPiGithubZipSha);
         CHECK(info.download_url ==
-              "https://github.com/prestonbrown/helixscreen/releases/download/v99.0.0/"
+              "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/v99.0.0/"
               "helixscreen-pi.zip");
         const auto outcome = helix::decide_check_outcome("1.0.0", info, kPi);
         CHECK(outcome.status == UpdateChecker::Status::UpdateAvailable);
@@ -503,7 +503,7 @@ TEST_CASE("GitHub fallback: a release's manifest is never used for another tag",
     // The API names v98.0.0, and the v98.0.0 download serves v99.0.0's signed manifest.
     FakeGithub github;
     github.serve(fixture("release_manifest.json"), fixture("release_manifest.minisig"),
-                 "https://github.com/prestonbrown/helixscreen/releases/download/v98.0.0/"
+                 "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/v98.0.0/"
                  "release-manifest.json");
     const auto info = helix::verify_github_fallback_release(
         github_api_release("v98.0.0"), "1.0.0", "stable", github.get(), release_keys(), kPi);
@@ -529,7 +529,7 @@ TEST_CASE("GitHub fallback: a release not newer than the install is never looked
 TEST_CASE("GitHub fallback: the manifest URL is built from a release tag only",
           "[update_checker][signature][2237]") {
     CHECK(helix::github_release_asset_url("v1.2.0-beta.3", "release-manifest.json") ==
-          "https://github.com/prestonbrown/helixscreen/releases/download/v1.2.0-beta.3/"
+          "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/v1.2.0-beta.3/"
           "release-manifest.json");
     for (const char* tag : {"", "1.2.0", "v1.2.0/../../evil", "v1.2.0?x=1", "vnext", "v1.2.0+b1"}) {
         CAPTURE(tag);
@@ -540,11 +540,11 @@ TEST_CASE("GitHub fallback: the manifest URL is built from a release tag only",
 TEST_CASE("a release file on the CDN has its GitHub copy as a mirror", "[update_checker]") {
     const std::string r2 = "https://releases.helixscreen.org";
     CHECK(helix::release_mirror_url(r2 + "/releases/v1.1.1/helixscreen-pi.zip", r2, "v1.1.1") ==
-          "https://github.com/prestonbrown/helixscreen/releases/download/v1.1.1/"
+          "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/v1.1.1/"
           "helixscreen-pi.zip");
     CHECK(helix::release_mirror_url(r2 + "/releases/v1.2.0-alpha.4/helixscreen-k1.zip", r2,
                                     "v1.2.0-alpha.4") ==
-          "https://github.com/prestonbrown/helixscreen/releases/download/v1.2.0-alpha.4/"
+          "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/v1.2.0-alpha.4/"
           "helixscreen-k1.zip");
 
     SECTION("a file anywhere else has none") {

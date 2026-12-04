@@ -14,7 +14,8 @@ setup() {
     source tests/shell/helpers.bash
 
     # Provide required globals that release.sh expects
-    export GITHUB_REPO="prestonbrown/helixscreen"
+    export GITHUB_REPO="Novin3dp/Helixscreen-for-Flyminipad"
+    export R2_BASE_URL="https://releases.helixscreen.org" # explicit fixture, not a product default
 
     # Source the module under test
     source "$RELEASE_SH"
@@ -22,11 +23,18 @@ setup() {
 
 # --- Config defaults ---
 
-@test "R2_BASE_URL defaults to releases.helixscreen.org" {
+@test "R2_BASE_URL defaults to empty for a fork without its own CDN" {
     unset R2_BASE_URL
     unset _HELIX_RELEASE_SOURCED
     source "$RELEASE_SH"
-    [ "$R2_BASE_URL" = "https://releases.helixscreen.org" ]
+    [ -z "$R2_BASE_URL" ]
+}
+
+@test "HTTP_BASE_URL defaults to empty without a fork-owned HTTP mirror" {
+    unset HTTP_BASE_URL
+    unset _HELIX_RELEASE_SOURCED
+    source "$RELEASE_SH"
+    [ -z "$HTTP_BASE_URL" ]
 }
 
 @test "R2_BASE_URL can be overridden via environment" {
@@ -455,19 +463,19 @@ _settings_with_channel() {
 
 RELEASES_LIST='[
   {
-    "url": "https://api.github.com/repos/prestonbrown/helixscreen/releases/3",
+    "url": "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases/3",
     "tag_name": "v1.0.0",
     "draft": false,
     "prerelease": false
   },
   {
-    "url": "https://api.github.com/repos/prestonbrown/helixscreen/releases/2",
+    "url": "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases/2",
     "tag_name": "v1.1.0-beta.1",
     "draft": false,
     "prerelease": true
   },
   {
-    "url": "https://api.github.com/repos/prestonbrown/helixscreen/releases/1",
+    "url": "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases/1",
     "tag_name": "v1.1.0-draft",
     "draft": true,
     "prerelease": true
@@ -515,7 +523,7 @@ RELEASES_LIST='[
     result=$(get_latest_version "pi")
 
     [ "$result" = "v1.1.0-beta.1" ]
-    grep -qx "https://api.github.com/repos/prestonbrown/helixscreen/releases" "$fetched"
+    grep -qx "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases" "$fetched"
     # The beta channel must not ask /releases/latest, which skips prereleases.
     refute_grep "releases/latest" "$fetched"
 }
