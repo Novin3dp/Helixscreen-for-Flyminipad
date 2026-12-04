@@ -32,7 +32,7 @@ constexpr uint8_t kElf32 = 1, kElf64 = 2, kLittleEndian = 1;
 constexpr uint16_t kEmArm = 0x28, kEmAarch64 = 0xB7, kEmX86_64 = 0x3E, kEmMips = 0x08;
 
 // Rows mirror the toolchains in mk/cross.mk. "ad5x" and "k1" name the board
-// behind the unified "mips" key, "ad5m" and "cc1" the board behind "armv7".
+// behind the unified "mips" key; "ad5m", "cc1" and "flyminipad" share "armv7".
 const std::vector<Info> kPlatforms = {
     {"pi", "Raspberry Pi", false, kElf64, kLittleEndian, kEmAarch64, {}},
     {"pi32", "Raspberry Pi (32-bit)", false, kElf32, kLittleEndian, kEmArm, {}},
@@ -91,11 +91,11 @@ namespace {
 // package is its board row's legacy_release_asset.
 struct PerBoardPackages {
     const char* key;
-    std::array<board::Board, 2> boards;
+    std::array<board::Board, 3> boards;
 };
 // VENDOR_OK: the platform table's own row of which boards a key's packages serve
 constexpr PerBoardPackages kPerBoardPackages[] = {
-    {"armv7", {board::Board::Ad5m, board::Board::Cc1}},
+    {"armv7", {board::Board::Ad5m, board::Board::Cc1, board::Board::FlyMiniPad}},
 };
 
 const PerBoardPackages* per_board_packages(const std::string& key) {

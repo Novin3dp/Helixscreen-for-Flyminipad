@@ -33,6 +33,7 @@ inline constexpr const char* kInstallRoots[] = {
     "/user-resource/helixscreen",         // CC1 (COSMOS)
     "/root/printer_software/helixscreen", // AD5M KMod v00.05 and earlier
     "/srv/helixscreen",                   // AD5M ZMOD, AD5X
+    "/data/helixscreen",                   // Mellow FLY Mini Pad (FlyOS-Fast)
 };
 
 /// Where a platform keeps cache/ and logs/. Never the payload root nor inside
@@ -57,6 +58,7 @@ inline constexpr const char* kStateRoots[] = {
     "/userdata/helixscreen-state",            // Snapmaker U1
     "/srv/helixscreen-state",                 // AD5X
     "/opt/config/mod_data/helixscreen-state", // AD5X Forge-X, in the mod's durable config dir
+    "/data/helixscreen-state",                 // Mellow FLY Mini Pad, beside the writable payload
 };
 // AD5X and AD5M ZMOD put their LOG under the mod's own tree so the mod's
 // archiver collects it. That path is gated on an AD5X layout actually being

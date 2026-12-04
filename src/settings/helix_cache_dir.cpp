@@ -67,6 +67,9 @@ std::vector<std::string> board_state_roots(board::Board board, FlashForgeModTree
         // no /opt, so anything rooted there falls through to RAM-backed /tmp. The
         // -state sibling keeps state off the payload, which every update deletes.
         return {"/user-resource/helixscreen-state"};
+    case board::Board::FlyMiniPad:
+        // FlyOS-Fast's writable /data partition; never keep cache under the payload.
+        return {"/data/helixscreen-state"};
     case board::Board::K2:
         // /mnt/UDISK is the 27.5GB user partition and carries both the payload and
         // its state; state sits in the -state sibling because the payload is

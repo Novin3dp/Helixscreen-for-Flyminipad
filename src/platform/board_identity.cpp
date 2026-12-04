@@ -41,6 +41,8 @@ constexpr std::array<Info, kBoardCount> kRows = {{
      false},
     {Board::Cc1, "cc1", "Elegoo Centauri Carbon", "cc1", true, false, false, false, nullptr,
      nullptr, false, false},
+    {Board::FlyMiniPad, "flyminipad", "Mellow FLY Mini Pad", "cc1", true, false, false, false, nullptr,
+     "/data/helixscreen", false, false},
     // PAXX Extended Firmware's extended-pkg unpacks HelixScreen into a versioned dir under
     // /oem/apps/helixscreen and points `latest` at it; its lmd hook bind-mounts that
     // binary over /usr/bin/gui. On stock firmware our installer owns /userdata/helixscreen.
@@ -68,6 +70,35 @@ std::string rooted(const std::string& probe_root, const char* abs_path) {
     return root + abs_path;
 }
 
+/// FlyOS-Fast has a unique ID in os-release. ID_LIKE is deliberately ignored.
+bool flyos_fast_host(const std::string& probe_root) {
+    const auto contents =
+        helix::text_io::read_file(rooted(probe_root, "/etc/os-release"), 64 * 1024);
+    if (!contents)
+        return false;
+
+    std::size_t pos = 0;
+    while (pos < contents->size()) {
+        const std::size_t end = contents->find('\n', pos);
+        std::string line = contents->substr(pos,
+            end == std::string::npos ? std::string::npos : end - pos);
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        if (line.rfind("ID=", 0) == 0) {
+            std::string value = line.substr(3);
+            if (value.size() >= 2 &&
+                ((value.front() == '"' && value.back() == '"') ||
+                 (value.front() == '\'' && value.back() == '\''))) {
+                value = value.substr(1, value.size() - 2);
+            }
+            return value == "flyos-fast";
+        }
+        if (end == std::string::npos)
+            break;
+        pos = end + 1;
+    }
+    return false;
+}
 /// Positive evidence of one of the AD5M's firmwares on an armv7 host: a FlashForge
 /// tree (stock /usr/prog, the /ZMOD marker, a Forge-X mod tree, Forge-X's overlay
 /// root) or Klipper Mod's (/root/printer_software up to v00.05, /mnt/data/.klipper_mod
@@ -126,6 +157,10 @@ Resolution resolve_with_evidence(const std::string& platform_key, const std::str
     if (platform_key == "snapmaker-u1")
         return {Board::SnapmakerU1, Evidence::PlatformKey};
     if (platform_key == "armv7") {
+        // Exact FlyOS-Fast identity outranks shared ARMv7 package aliases and markers.
+        if (flyos_fast_host(probe_root))
+            return {Board::FlyMiniPad, Evidence::FlyOsFast};
+
         // Each board needs its own positive signal. A host that shows neither is
         // Generic: no PWM buzzer probe, no board panel table, no rollback and no
         // update package, rather than one board's hardware handling on the other.
@@ -188,6 +223,8 @@ const char* evidence_name(Evidence evidence) {
     switch (evidence) {
     case Evidence::PlatformKey:
         return "platform key";
+    case Evidence::FlyOsFast:
+        return "FlyOS-Fast ID";
     case Evidence::CosmosHost:
         return "update-cosmos";
     case Evidence::Ad5mFirmware:
