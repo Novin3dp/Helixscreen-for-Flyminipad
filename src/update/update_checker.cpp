@@ -363,7 +363,7 @@ std::string fetch_changelog_for_version(const std::string& version) {
         return "";
 
     std::string url =
-        "https://raw.githubusercontent.com/prestonbrown/helixscreen/main/CHANGELOG.md";
+        "https://raw.githubusercontent.com/Novin3dp/Helixscreen-for-Flyminipad/main/CHANGELOG.md";
 
     spdlog::debug("[UpdateChecker] Fetching CHANGELOG.md for v{}", version);
     const auto got = do_http_get(url, kMaxChangelogBytes);

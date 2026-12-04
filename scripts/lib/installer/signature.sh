@@ -279,8 +279,8 @@ _apply_manifest_signature() {
         refused)
             log_error "The ${ch} release list's signature was REFUSED: ${_R2_MANIFEST_SIGNATURE_REASON}"
             log_error "Someone may have tampered with the release list or the connection. Nothing"
-            log_error "was installed. Install from https://github.com/prestonbrown/helixscreen/releases"
-            log_error "on another machine, or report this at https://github.com/prestonbrown/helixscreen/issues"
+            log_error "was installed. Install from https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases"
+            log_error "on another machine, or report this at https://github.com/Novin3dp/Helixscreen-for-Flyminipad/issues"
             exit 1
             ;;
         missing | no-verifier)
@@ -306,7 +306,7 @@ _refuse_unsigned() {
     log_error "Cannot verify the release: $1."
     log_error "This installer checks every release's signature and installs nothing it"
     log_error "cannot check. Try again later, or install from"
-    log_error "https://github.com/prestonbrown/helixscreen/releases on another machine."
+    log_error "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases on another machine."
     log_error "To install without the check (not recommended): HELIX_ALLOW_UNSIGNED=1 sh install.sh ..."
     exit 1
 }

@@ -2725,8 +2725,8 @@ endef
 # single source of truth shared with the installer's runtime fallback — so the
 # baked value and the fallback can't diverge and send Moonraker after the wrong
 # (or non-zip) asset (prestonbrown/helixscreen#993).
-# Args: $(1) = platform key (pi, pi32, ad5m, ad5x, cc1, k1, k2,
-#              snapmaker-u1, x86)
+# Args: $(1) = release package key (pi, pi32, ad5m, ad5x, cc1, k1, k2,
+#              snapmaker-u1, x86); the FLY Mini Pad is served by cc1.
 define write-release-info
 	@asset=$$(. scripts/lib/installer/platform.sh >/dev/null 2>&1 && helix_self_update_asset $(1)); \
 	echo "{\"project_name\":\"helixscreen\",\"project_owner\":\"Novin3dp\",\"version\":\"$(RELEASE_VERSION)\",\"asset_name\":\"$$asset\"}" > $(RELEASE_DIR)/helixscreen/release_info.json
@@ -2950,8 +2950,8 @@ release-pi: $(INSTALLER_BUNDLES) | build/pi/bin/helix-screen build/pi/bin/helix-
 release-pi32: $(INSTALLER_BUNDLES) | build/pi32/bin/helix-screen build/pi32/bin/helix-splash
 	$(call release-package,pi32)
 
-# Package the unified armv7 release: one binary serving the AD5M and the
-# Centauri Carbon 1, shipped as helixscreen-ad5m.zip and helixscreen-cc1.zip.
+# Package the unified armv7 release: one binary serving the AD5M, Centauri
+# Carbon 1 and Mellow FLY Mini Pad. FLY uses the shared helixscreen-cc1.zip.
 # Each package keeps only its own board's splash classes and printer renders
 # (release-clean-assets prunes by the board's platforms.json panel) and bakes
 # its own preset, so neither board carries the other's art.

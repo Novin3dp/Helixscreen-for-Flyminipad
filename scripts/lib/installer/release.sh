@@ -1209,10 +1209,10 @@ print_release_with_platform_hint() {
     [ "${platform:-}" = "x86-desktop" ] && flags="--desktop "
     if found=$(find_release_with_platform "$2" "$1"); then
         log_error "$found has a $2 build. Install it with --version $found:"
-        log_error "  curl -sSL https://releases.helixscreen.org/install.sh | sh -s -- ${flags}--version $found"
+        log_error "  sh install.sh ${flags}--version $found"
     else
         log_error "Pick a release that has a $2 build and pass it with --version, for example:"
-        log_error "  curl -sSL https://releases.helixscreen.org/install.sh | sh -s -- ${flags}--version vX.Y.Z"
+        log_error "  sh install.sh ${flags}--version vX.Y.Z"
         log_error "Releases: https://github.com/${GITHUB_REPO}/releases"
     fi
 }
@@ -2216,7 +2216,7 @@ extract_release() {
                 log_error "Cannot write to ${INSTALL_DIR} (read-only under ProtectSystem)."
                 log_error "The systemd service file needs updating to allow self-updates."
                 log_error "Fix: re-run the installer once with:"
-                log_error "  curl -fsSL https://releases.helixscreen.org/install.sh | sh -s -- --update"
+                log_error "  sh install.sh --update"
                 rm -rf "$extract_dir"
                 exit 1
             fi
@@ -2263,7 +2263,7 @@ extract_release() {
 
                 if [ "$_inplace_failed" = true ]; then
                     log_error "In-place update failed. Install may be in a broken state."
-                    log_error "Fix: re-run the installer: curl -fsSL https://releases.helixscreen.org/install.sh | sh -s -- --update"
+                    log_error "Fix: re-run the installer: sh install.sh --update"
                     rm -rf "$extract_dir"
                     exit 1
                 fi
