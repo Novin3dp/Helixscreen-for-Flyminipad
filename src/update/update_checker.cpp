@@ -102,15 +102,15 @@ using json = nlohmann::json;
 namespace {
 
 constexpr const char* kGithubApiUrl =
-    "https://api.github.com/repos/prestonbrown/helixscreen/releases/latest";
+    "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases/latest";
 
 /// GitHub API URL for all releases (beta channel uses this)
 constexpr const char* kGithubReleasesUrl =
-    "https://api.github.com/repos/prestonbrown/helixscreen/releases";
+    "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases";
 
 /// Where a GitHub release's assets download from: `<prefix><tag>/<file>`.
 constexpr const char* kGithubDownloadPrefix =
-    "https://github.com/prestonbrown/helixscreen/releases/download/";
+    "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/";
 
 /// The largest body each update-check fetch reads. A response that declares or sends more is
 /// refused as a failed fetch, so a hostile or broken server never has the device buffer it.
@@ -363,7 +363,7 @@ std::string fetch_changelog_for_version(const std::string& version) {
         return "";
 
     std::string url =
-        "https://raw.githubusercontent.com/prestonbrown/helixscreen/main/CHANGELOG.md";
+        "https://raw.githubusercontent.com/Novin3dp/Helixscreen-for-Flyminipad/main/CHANGELOG.md";
 
     spdlog::debug("[UpdateChecker] Fetching CHANGELOG.md for v{}", version);
     const auto got = do_http_get(url, kMaxChangelogBytes);
@@ -1798,7 +1798,7 @@ UpdateChecker::repair_release_info(const std::string& install_root) {
     };
     json repaired = existing;
     repaired["project_name"] = sane_field("project_name", "helixscreen");
-    repaired["project_owner"] = sane_field("project_owner", "prestonbrown");
+    repaired["project_owner"] = sane_field("project_owner", "Novin3dp");
     repaired["version"] = sane_field("version", std::string("v") + HELIX_VERSION);
     repaired["asset_name"] = want;
 

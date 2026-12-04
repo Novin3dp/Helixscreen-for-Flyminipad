@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Mellow FLY Mini Pad (FlyOS-Fast) systemd unit.
+
+[Unit]
+Description=HelixScreen on Mellow FLY Mini Pad
+After=network.target systemd-udev-settle.service
+Wants=systemd-udev-settle.service
+
+[Service]
+Type=simple
+User=@@HELIX_USER@@
+Group=@@HELIX_GROUP@@
+WorkingDirectory=@@INSTALL_DIR@@
+EnvironmentFile=-@@INSTALL_DIR@@/config/helixscreen.env
+ExecStartPre=/bin/sh -c '[ -e /dev/fb0 ] && [ -e /dev/input/event0 ]'
+ExecStart=@@INSTALL_DIR@@/bin/helix-launcher.sh --moonraker ws://127.0.0.1:7125 --size tiny --no-sound
+Restart=always
+RestartSec=5
+TimeoutStartSec=300
+TimeoutStopSec=60
+KillMode=mixed
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=helixscreen-flyminipad
+Environment=HELIX_SERVICE_RESTARTS=1
+# This FLY service intentionally does not use ProtectSystem or NoNewPrivileges:
+# the in-app updater atomically replaces /data/helixscreen as root.
+
+[Install]
+WantedBy=multi-user.target

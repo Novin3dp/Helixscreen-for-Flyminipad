@@ -1161,3 +1161,32 @@ _mock_m1_gate() {
     # future readers don't strip the pi/pi32 dispatch as dead code.
     grep -q '^[[:space:]]*m1)' "$WORKTREE_ROOT/scripts/lib/installer/platform.sh"
 }
+
+@test "FLY Mini Pad is detected from the exact FlyOS-Fast ID on ARMv7" {
+    printf 'NAME="FlyOS-Fast"\nID="flyos-fast"\nID_LIKE="armbian"\n' > "$OS_RELEASE_FILE"
+    uname() {
+        case "${1:-}" in
+            -m) echo "armv7l" ;;
+            -r) echo "6.1.0-flyos" ;;
+            *) echo "armv7l" ;;
+        esac
+    }
+    run detect_platform
+    [ "$status" -eq 0 ]
+    [ "$output" = "flyminipad" ]
+}
+
+@test "FLY Mini Pad installer paths and ARM32 release alias are stable" {
+    set_install_paths flyminipad
+    [ "$INSTALL_DIR" = "/data/helixscreen" ]
+    [ "$STATE_DIR" = "/data/helixscreen-state" ]
+    [ "$KLIPPER_CONFIG_DIR" = "/data/helixscreen-state/config" ]
+    [ "$SERVICE_NAME" = "helixscreen-flyminipad" ]
+    [ "$INIT_SYSTEM" = "systemd" ]
+    [ -z "$INIT_SCRIPT_DEST" ]
+
+    run get_download_platform "flyminipad"
+    [ "$status" -eq 0 ]
+    [ "$output" = "cc1" ]
+    [ "$(helix_self_update_asset flyminipad)" = "helixscreen-cc1.zip" ]
+}

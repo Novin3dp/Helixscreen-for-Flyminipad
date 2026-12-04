@@ -25,15 +25,17 @@ if [ -z "${_HELIX_BUNDLED_INSTALLER:-}" ]; then
     . "$_helix_release_sh/signature.sh"
 fi
 
-# R2 CDN configuration (overridable via environment)
-: "${R2_BASE_URL:=https://releases.helixscreen.org}"
+# Fork releases are read from GitHub unless the operator explicitly configures a fork-owned CDN.
+# Never silently fall back to the upstream project's CDN.
+: "${R2_BASE_URL:=}"
 # Whether R2_CHANNEL arrived from the environment (as opposed to the default
 # below). resolve_update_channel() must not override the operator's choice.
 _R2_CHANNEL_FROM_ENV="${R2_CHANNEL:+yes}"
 : "${R2_CHANNEL:=stable}"
 
-# Plain HTTP endpoint for systems without SSL (K1, AD5M BusyBox wget)
-: "${HTTP_BASE_URL:=http://dl.helixscreen.org}"
+# Optional plain-HTTP mirror for systems without SSL. Keep empty unless a fork-owned
+# mirror serving signed channel manifests and pinned verifiers has been configured.
+: "${HTTP_BASE_URL:=}"
 
 # Cached manifest from R2 (set by get_latest_version, consumed by download_release)
 _R2_MANIFEST=""
@@ -1207,10 +1209,10 @@ print_release_with_platform_hint() {
     [ "${platform:-}" = "x86-desktop" ] && flags="--desktop "
     if found=$(find_release_with_platform "$2" "$1"); then
         log_error "$found has a $2 build. Install it with --version $found:"
-        log_error "  curl -sSL https://releases.helixscreen.org/install.sh | sh -s -- ${flags}--version $found"
+        log_error "  sh install.sh ${flags}--version $found"
     else
         log_error "Pick a release that has a $2 build and pass it with --version, for example:"
-        log_error "  curl -sSL https://releases.helixscreen.org/install.sh | sh -s -- ${flags}--version vX.Y.Z"
+        log_error "  sh install.sh ${flags}--version vX.Y.Z"
         log_error "Releases: https://github.com/${GITHUB_REPO}/releases"
     fi
 }
@@ -1624,7 +1626,7 @@ validate_binary_architecture() {
     # Determine expected values based on platform
     local expected_class expected_machine_lo expected_desc
     case "$platform" in
-        ad5m|cc1|k2|pi32)
+        ad5m|cc1|flyminipad|k2|pi32)
             expected_class="01"
             expected_machine_lo="28"
             expected_desc="ARM 32-bit (armv7l)"
@@ -2214,7 +2216,7 @@ extract_release() {
                 log_error "Cannot write to ${INSTALL_DIR} (read-only under ProtectSystem)."
                 log_error "The systemd service file needs updating to allow self-updates."
                 log_error "Fix: re-run the installer once with:"
-                log_error "  curl -fsSL https://releases.helixscreen.org/install.sh | sh -s -- --update"
+                log_error "  sh install.sh --update"
                 rm -rf "$extract_dir"
                 exit 1
             fi
@@ -2261,7 +2263,7 @@ extract_release() {
 
                 if [ "$_inplace_failed" = true ]; then
                     log_error "In-place update failed. Install may be in a broken state."
-                    log_error "Fix: re-run the installer: curl -fsSL https://releases.helixscreen.org/install.sh | sh -s -- --update"
+                    log_error "Fix: re-run the installer: sh install.sh --update"
                     rm -rf "$extract_dir"
                     exit 1
                 fi

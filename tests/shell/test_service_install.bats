@@ -138,6 +138,37 @@ INITEOF
     grep -q "ExecStart=$INSTALL_DIR/bin/helix-screen" "$dest"
 }
 
+@test "install_service_systemd: FLY Mini Pad installs its dedicated service unit" {
+    SERVICE_NAME="helixscreen-flyminipad"
+    KLIPPER_USER="root"
+    KLIPPER_GROUP="root"
+    KLIPPER_CONFIG_DIR="$BATS_TEST_TMPDIR/data/config"
+    cp "$WORKTREE_ROOT/config/helixscreen-flyminipad.service" "$INSTALL_DIR/config/"
+    mock_command_script "systemctl" 'exit 0'
+    setup_sudo_redirect
+
+    install_service_systemd
+
+    local dest="$FAKE_SYSTEMD_DIR/helixscreen-flyminipad.service"
+    [ -f "$dest" ]
+    grep -Fq "Restart=always" "$dest"
+    grep -Fq -- "--moonraker ws://127.0.0.1:7125 --size tiny --no-sound" "$dest"
+    [ ! -f "$FAKE_SYSTEMD_DIR/helixscreen-update.path" ]
+}
+
+@test "install_service_systemd: FLY self-update changes Restart=on-failure to always" {
+    SERVICE_NAME="helixscreen-flyminipad"
+    HELIX_SYSTEMD_UNIT_DIR="$FAKE_SYSTEMD_DIR"
+    HELIX_SELF_UPDATE=1
+    printf '[Service]\nRestart=on-failure\n' > "$FAKE_SYSTEMD_DIR/helixscreen-flyminipad.service"
+    mock_command_script "systemctl" 'exit 0'
+
+    install_service_systemd
+
+    grep -Fq "Restart=always" "$FAKE_SYSTEMD_DIR/helixscreen-flyminipad.service"
+    [ ! -f "$FAKE_SYSTEMD_DIR/helixscreen-update.path" ]
+}
+
 @test "install_update_watcher_systemd: installed units carry no @@ placeholder" {
     cp "$WORKTREE_ROOT/config/helixscreen-update.service" \
        "$WORKTREE_ROOT/config/helixscreen-update.path" "$INSTALL_DIR/config/"

@@ -606,8 +606,23 @@ install_service_systemd() {
     # BUT: always update the update-watcher units (path + oneshot service).
     # They have no platform customizations and older versions had a PathExists
     # bug that causes an infinite restart loop after any update.
+    local service_dir="${HELIX_SYSTEMD_UNIT_DIR:-/etc/systemd/system}"
+    local service_dest="${service_dir}/${SERVICE_NAME}.service"
+
     if _is_self_update; then
         log_info "Skipping main service file install (self-update; preserving customizations)"
+        if [ "${SERVICE_NAME:-}" = "helixscreen-flyminipad" ]; then
+            # The watchdog exits with status 0 after a successful update.
+            # Restart=on-failure would therefore leave the new UI stopped.
+            if [ -f "$service_dest" ] && grep -Fq 'Restart=on-failure' "$service_dest"; then
+                $SUDO sed -i 's/Restart=on-failure/Restart=always/' "$service_dest" ||
+                    log_warn "Could not set Restart=always in $service_dest"
+                run_logged $SUDO systemctl daemon-reload ||
+                    log_warn "systemd daemon-reload failed after FLY service update"
+            fi
+            # FLY uses the in-app updater, not the generic Moonraker watcher.
+            return 0
+        fi
         update_watcher_if_stale
         return 0
     fi
@@ -615,7 +630,9 @@ install_service_systemd() {
     log_info "Installing systemd service..."
 
     local service_src="${INSTALL_DIR}/config/helixscreen.service"
-    local service_dest="/etc/systemd/system/${SERVICE_NAME}.service"
+    if [ "${SERVICE_NAME:-}" = "helixscreen-flyminipad" ]; then
+        service_src="${INSTALL_DIR}/config/helixscreen-flyminipad.service"
+    fi
 
     if [ ! -f "$service_src" ]; then
         log_error "Service file not found: $service_src"
@@ -732,6 +749,11 @@ update_watcher_if_stale() {
 
 # Install systemd path unit that restarts helixscreen after Moonraker extracts an update
 install_update_watcher_systemd() {
+    if [ "${SERVICE_NAME:-}" = "helixscreen-flyminipad" ]; then
+        log_info "Skipping generic Moonraker systemd update watcher on FLY Mini Pad"
+        return 0
+    fi
+
     local path_src="${INSTALL_DIR}/config/helixscreen-update.path"
     local svc_src="${INSTALL_DIR}/config/helixscreen-update.service"
     local path_dest="/etc/systemd/system/helixscreen-update.path"

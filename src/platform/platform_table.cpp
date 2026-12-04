@@ -32,7 +32,7 @@ constexpr uint8_t kElf32 = 1, kElf64 = 2, kLittleEndian = 1;
 constexpr uint16_t kEmArm = 0x28, kEmAarch64 = 0xB7, kEmX86_64 = 0x3E, kEmMips = 0x08;
 
 // Rows mirror the toolchains in mk/cross.mk. "ad5x" and "k1" name the board
-// behind the unified "mips" key, "ad5m" and "cc1" the board behind "armv7".
+// behind the unified "mips" key; "ad5m", "cc1" and "flyminipad" share "armv7".
 const std::vector<Info> kPlatforms = {
     {"pi", "Raspberry Pi", false, kElf64, kLittleEndian, kEmAarch64, {}},
     {"pi32", "Raspberry Pi (32-bit)", false, kElf32, kLittleEndian, kEmArm, {}},
@@ -49,7 +49,7 @@ const std::vector<Info> kPlatforms = {
     {"cc1", "Elegoo Centauri Carbon", true, kElf32, kLittleEndian, kEmArm, {}},
     // The AD5M asks for the zmod files and the Centauri Carbon has none; on a CC1 they
     // are 404s, which the collector skips.
-    {"armv7", "ARMv7 (AD5M / Centauri Carbon)", true, kElf32, kLittleEndian, kEmArm,
+    {"armv7", "ARMv7 (AD5M / CC1 / FLY Mini Pad)", true, kElf32, kLittleEndian, kEmArm,
      kZmodDiagnosticFiles},
     {"snapmaker-u1", "Snapmaker U1", true, kElf64, kLittleEndian, kEmAarch64, {}},
     // The K-Touch ships a firmware image, never an ELF release zip.
@@ -91,11 +91,11 @@ namespace {
 // package is its board row's legacy_release_asset.
 struct PerBoardPackages {
     const char* key;
-    std::array<board::Board, 2> boards;
+    std::array<board::Board, 3> boards;
 };
 // VENDOR_OK: the platform table's own row of which boards a key's packages serve
 constexpr PerBoardPackages kPerBoardPackages[] = {
-    {"armv7", {board::Board::Ad5m, board::Board::Cc1}},
+    {"armv7", {board::Board::Ad5m, board::Board::Cc1, board::Board::FlyMiniPad}},
 };
 
 const PerBoardPackages* per_board_packages(const std::string& key) {
@@ -148,7 +148,7 @@ std::string current_key() {
     // The Klipper Mod buildroot build (ad5m-br) serves the AD5M alone.
     return "ad5m";
 #elif defined(HELIX_PLATFORM_ARMV7)
-    // One binary serves the AD5M and the Centauri Carbon; helix::board::current()
+    // One binary serves the AD5M, Centauri Carbon and FLY Mini Pad; helix::board::current()
     // tells them apart at runtime, as it does for the MIPS boards below.
     return "armv7";
 #elif defined(HELIX_PLATFORM_MIPS)

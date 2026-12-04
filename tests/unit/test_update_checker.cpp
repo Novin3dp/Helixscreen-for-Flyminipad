@@ -1221,8 +1221,8 @@ TEST_CASE("Real-world update scenarios", "[update_checker][scenarios]") {
         // Simulates actual GitHub API response structure
         const std::string tarball = platform_tarball("1.5.0");
         const std::string github_response = R"({
-            "url": "https://api.github.com/repos/prestonbrown/helixscreen/releases/12345",
-            "html_url": "https://github.com/prestonbrown/helixscreen/releases/tag/v1.5.0",
+            "url": "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases/12345",
+            "html_url": "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/tag/v1.5.0",
             "id": 12345,
             "tag_name": "v1.5.0",
             "target_commitish": "main",
@@ -1234,21 +1234,21 @@ TEST_CASE("Real-world update scenarios", "[update_checker][scenarios]") {
             "body": "## What's New in v1.5.0\n\n### Features\n- Auto-update support\n- Improved touch calibration\n\n### Bug Fixes\n- Fixed memory leak in thumbnail cache",
             "assets": [
                 {
-                    "url": "https://api.github.com/repos/prestonbrown/helixscreen/releases/assets/100",
+                    "url": "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases/assets/100",
                     "id": 100,
                     "name": ")" + tarball + R"(",
                     "size": 5242880,
                     "download_count": 42,
-                    "browser_download_url": "https://github.com/prestonbrown/helixscreen/releases/download/v1.5.0/)" +
+                    "browser_download_url": "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/v1.5.0/)" +
                                             tarball + R"("
                 },
                 {
-                    "url": "https://api.github.com/repos/prestonbrown/helixscreen/releases/assets/101",
+                    "url": "https://api.github.com/repos/Novin3dp/Helixscreen-for-Flyminipad/releases/assets/101",
                     "id": 101,
                     "name": "sha256sums.txt",
                     "size": 128,
                     "download_count": 10,
-                    "browser_download_url": "https://github.com/prestonbrown/helixscreen/releases/download/v1.5.0/sha256sums.txt"
+                    "browser_download_url": "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/v1.5.0/sha256sums.txt"
                 }
             ]
         })";
@@ -3350,7 +3350,7 @@ TEST_CASE("repair_release_info: missing file in a deployed install is created",
     REQUIRE(j.is_object());
     CHECK(j["asset_name"].get<std::string>() == expected_asset_name());
     CHECK(j["project_name"].get<std::string>() == "helixscreen");
-    CHECK(j["project_owner"].get<std::string>() == "prestonbrown");
+    CHECK(j["project_owner"].get<std::string>() == "Novin3dp");
     // No prior version to preserve -- reconstructed from the running build.
     REQUIRE(j.contains("version"));
     CHECK(j["version"].get<std::string>().rfind("v", 0) == 0);
@@ -3367,7 +3367,7 @@ TEST_CASE("repair_release_info: a bad file gets this platform's asset_name",
     const std::string wrong = expected_asset_name() == "helixscreen-ad5m.zip"
                                   ? "helixscreen-k1.zip"
                                   : "helixscreen-ad5m.zip";
-    const std::string fields = R"("project_name":"helixscreen","project_owner":"prestonbrown",)"
+    const std::string fields = R"("project_name":"helixscreen","project_owner":"Novin3dp",)"
                                R"("version":"v0.99.84")";
     struct Row {
         const char* name;
@@ -3386,7 +3386,7 @@ TEST_CASE("repair_release_info: a bad file gets this platform's asset_name",
          "{" + fields + R"(,"extra_key":"keep me"})",
          {{"version", "v0.99.84"},
           {"project_name", "helixscreen"},
-          {"project_owner", "prestonbrown"},
+          {"project_owner", "Novin3dp"},
           {"extra_key", "keep me"}}},
         // Matches no asset on the release, so Moonraker grabs ad5m.sym.zst
         {"asset_name for the wrong platform",
@@ -4025,7 +4025,7 @@ TEST_CASE("The download worker carries the GitHub copy of a release the CDN serv
         UpdateCheckerTestAccess::put_cached_release(checker, info);
         const auto worker = UpdateCheckerTestAccess::make_download_worker(checker);
         CHECK(worker->mirror_url ==
-              "https://github.com/prestonbrown/helixscreen/releases/download/v9.9.9/"
+              "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/download/v9.9.9/"
               "helixscreen-pi.zip");
         CHECK(worker->transfer_cancel != nullptr);
     }
@@ -4456,7 +4456,7 @@ class ChannelSyncApi : public MoonrakerAPIMock {
 
 const char* const kConf = "[server]\nhost: 0.0.0.0\n\n"
                           "[update_manager helixscreen]\ntype: web\nchannel: {}\n"
-                          "repo: prestonbrown/helixscreen\npath: {}\n";
+                          "repo: Novin3dp/Helixscreen-for-Flyminipad\npath: {}\n";
 
 constexpr const char* kInstallRoot = "/opt/helixscreen";
 

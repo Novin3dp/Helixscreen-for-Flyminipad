@@ -91,10 +91,12 @@ generate_bundle() {
 # HelixScreen Installer
 #
 # Usage:
-#   curl -sSL https://releases.helixscreen.org/install.sh | sh
+#   Download install.sh from the fork's GitHub Releases page:
+#   https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/latest/download/install.sh
+#   sh install.sh
 #
 # Or download and run:
-#   wget https://releases.helixscreen.org/install.sh
+#   wget https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/latest/download/install.sh
 #   chmod +x install.sh
 #   ./install.sh
 #
@@ -120,7 +122,7 @@ set -eu
 export PATH="/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"
 
 # Configuration
-GITHUB_REPO="prestonbrown/helixscreen"
+GITHUB_REPO="Novin3dp/Helixscreen-for-Flyminipad"
 SERVICE_NAME="helixscreen"
 
 HEADER

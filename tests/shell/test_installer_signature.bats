@@ -30,7 +30,7 @@ setup_file() {
 setup() {
     load helpers
     skip_line_tracking
-    export GITHUB_REPO="prestonbrown/helixscreen"
+    export GITHUB_REPO="Novin3dp/Helixscreen-for-Flyminipad"
     unset HELIX_RELEASE_PUBKEY HELIX_ALLOW_UNSIGNED
     source "$RELEASE_SH"
     log_info() { echo "INFO: $1" >&2; }

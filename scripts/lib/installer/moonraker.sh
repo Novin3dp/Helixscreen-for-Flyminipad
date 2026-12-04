@@ -1343,6 +1343,11 @@ configure_moonraker_updates() {
     local platform=$1
     _UPDATE_MANAGER_SWITCHED_ON=""
 
+    if [ "$platform" = "flyminipad" ]; then
+        log_info "Skipping Moonraker update_manager on FLY Mini Pad; use the in-app updater"
+        return 0
+    fi
+
     # A standalone AD5M install (Klipper Mod, a Forge-X --standalone or legacy
     # root) keeps the skip: its updater path, restart and user-config layout
     # are unverified. A Forge-X payload install is gated below like any other.

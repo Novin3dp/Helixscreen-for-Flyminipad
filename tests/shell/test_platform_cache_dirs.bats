@@ -168,6 +168,7 @@ CONSUMERS="src/diagnostics/log_collector.cpp src/diagnostics/debug_bundle_collec
         [k1]=/usr/data/helixscreen
         [k2]=/mnt/UDISK/helixscreen
         [cc1]=/user-resource/helixscreen
+        [flyminipad]=/data/helixscreen
         [ad5x]=/srv/helixscreen
         [snapmaker-u1]=/userdata/helixscreen
     )
@@ -198,6 +199,13 @@ CONSUMERS="src/diagnostics/log_collector.cpp src/diagnostics/debug_bundle_collec
     [ "$output" = "/mnt/UDISK/helixscreen-state/cache" ] || fail "k2 cache is '$output'"
     run grep -c 'HELIX_LOG_FILE="${HELIX_LOG_FILE:-/mnt/UDISK/helixscreen-state/logs/helix.log}"' "$HOOKS_DIR/hooks-k2.sh"
     [ "$output" = "1" ] || fail "k2 log is not on the state tree"
+}
+
+@test "FLY Mini Pad keeps cache outside the replaceable payload" {
+    run hook_cache_dir flyminipad
+    [ "$status" -eq 0 ]
+    [ "$output" = "/data/helixscreen-state/cache" ]
+    case "$output" in /data/helixscreen/*) fail "FLY cache is inside the payload: $output" ;; esac
 }
 
 @test "cc1 keeps its cache and logs off the payload" {

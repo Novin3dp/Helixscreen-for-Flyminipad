@@ -546,7 +546,11 @@
         "gen_images_target": "gen-images",
         "in_release_matrix": true,
         "detectable": true,
-        "notes": "The board ships the unified armv7 binary in a package of its own: release-armv7 builds helixscreen-ad5m.zip and helixscreen-cc1.zip from build/armv7, each pruned to this board's panel and baked with its preset, so neither carries the other's art."
+        "extra_splash_3d_classes": ["tiny"],
+        "extra_splash_3d_reason": "The CC1 archive also serves the Mellow FLY Mini Pad (480x320), whose narrow dimension selects the tiny splash class.",
+        "extra_printer_image_sizes": [150],
+        "extra_printer_image_sizes_reason": "The shared CC1 archive also serves the FLY Mini Pad, which needs the 150px printer image tier on its 480px-wide panel.",
+        "notes": "The unified ARMv7 release builds separate AD5M and CC1 archives. The CC1 ZIP also serves the FLY Mini Pad and carries its additional tiny and 150px visual tiers."
       }
     },
     "snapmaker-u1": {

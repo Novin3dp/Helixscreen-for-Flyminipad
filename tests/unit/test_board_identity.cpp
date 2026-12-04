@@ -32,7 +32,7 @@ using helix::test::make_flashforge_layout;
 TEST_CASE("only FlashForge firmware re-asserts brightness after boot", "[board]") {
     for (Board b : {Board::Ad5m, Board::Ad5x, Board::Creator5, Board::Creator5Pro})
         CHECK(info(b).firmware_dims_backlight_after_boot);
-    for (Board b : {Board::Cc1, Board::K1, Board::K2, Board::SnapmakerU1, Board::Generic})
+    for (Board b : {Board::Cc1, Board::FlyMiniPad, Board::K1, Board::K2, Board::SnapmakerU1, Board::Generic})
         CHECK_FALSE(info(b).firmware_dims_backlight_after_boot);
 }
 
@@ -89,6 +89,13 @@ TEST_CASE("board::resolve calls a mod tree with no machine id an AD5X and nothin
 
 namespace {
 
+/// A rooted FlyOS-Fast installation with the exact ID marker.
+std::string make_flyos_fast_root(const fs::path& root) {
+    fs::create_directories(root / "etc");
+    std::ofstream(root / "etc/os-release") << "NAME=FlyOS-Fast\nID=flyos-fast\n";
+    return root.string();
+}
+
 /// A host root carrying /usr/bin/update-cosmos with @p mode, the OpenCentauri COSMOS tool.
 std::string make_cosmos_root(const fs::path& root, fs::perms mode) {
     fs::create_directories(root / "usr/bin");
@@ -99,6 +106,24 @@ std::string make_cosmos_root(const fs::path& root, fs::perms mode) {
 }
 
 } // namespace
+
+TEST_CASE("FlyOS-Fast identity outranks the shared ARMv7 CC1 package alias", "[board]") {
+    TempDirGuard tmp;
+    const auto fly = make_flyos_fast_root(tmp.path / "fly");
+    const auto resolved = resolve_with_evidence("armv7", fly, "helixscreen-cc1.zip");
+    CHECK(resolved.board == Board::FlyMiniPad);
+    CHECK(resolved.evidence == Evidence::FlyOsFast);
+
+    // A package and a stray CC1 partition must not override the exact FlyOS ID.
+    fs::create_directories(tmp.path / "fly/user-resource");
+    CHECK(resolve("armv7", fly, "helixscreen-cc1.zip") == Board::FlyMiniPad);
+
+    // ID_LIKE is not a device identity.
+    const fs::path lookalike = tmp.path / "lookalike";
+    fs::create_directories(lookalike / "etc");
+    std::ofstream(lookalike / "etc/os-release") << "ID=debian\nID_LIKE=flyos-fast\n";
+    CHECK(resolve("armv7", lookalike.string(), "helixscreen-cc1.zip") == Board::Cc1);
+}
 
 TEST_CASE("board::resolve names an armv7 board only from its own firmware's evidence", "[board]") {
     TempDirGuard tmp;
@@ -192,13 +217,14 @@ TEST_CASE("board::resolve never probes for a compile-time board", "[board]") {
     CHECK(resolve("esp32", ad5x) == Board::Generic);
     CHECK(resolve("k1", ad5x) == Board::K1);
     CHECK(resolve("cc1", ad5x) == Board::Cc1);
+    CHECK(resolve("flyminipad", ad5x) == Board::FlyMiniPad);
     CHECK(resolve("snapmaker-u1", ad5x) == Board::SnapmakerU1);
     CHECK(resolve("ad5x", plain) == Board::Ad5x);
 }
 
 TEST_CASE("every Board has a row and its key round-trips", "[board]") {
     const std::set<std::string> expected = {
-        "generic", "ad5m", "ad5x", "creator5", "creator5-pro", "k1", "k2", "cc1", "snapmaker-u1"};
+        "generic", "ad5m", "ad5x", "creator5", "creator5-pro", "k1", "k2", "cc1", "flyminipad", "snapmaker-u1"};
     std::set<std::string> seen;
     for (int i = 0; i < helix::board::kBoardCount; ++i) {
         const auto b = static_cast<Board>(i);
@@ -209,41 +235,51 @@ TEST_CASE("every Board has a row and its key round-trips", "[board]") {
     CHECK(seen == expected);
 }
 
+TEST_CASE("the unified ARMv7 release resolves the FLY Mini Pad to its CC1 archive alias",
+          "[board][update]") {
+    CHECK(helix::platform::packages_per_board("armv7"));
+    CHECK(helix::platform::package_asset_key("armv7", Board::FlyMiniPad) == "cc1");
+    CHECK(helix::platform::release_asset_keys("armv7", Board::FlyMiniPad) ==
+          std::vector<std::string>{"armv7", "cc1"});
+}
+
 TEST_CASE("board rows carry the spec's values", "[board]") {
     // Camera probe: false on every FlashForge board, whose kernel crashes when a camera
     // streamer is woken on v4l2_open.
     for (Board b : {Board::Ad5m, Board::Ad5x, Board::Creator5, Board::Creator5Pro})
         CHECK_FALSE(info(b).local_camera_probe_safe);
-    for (Board b : {Board::Generic, Board::K1, Board::K2, Board::Cc1, Board::SnapmakerU1})
+    for (Board b : {Board::Generic, Board::K1, Board::K2, Board::Cc1, Board::FlyMiniPad, Board::SnapmakerU1})
         CHECK(info(b).local_camera_probe_safe);
 
     // The jz_pwm piezo is on the AD5X family only.
     for (Board b : {Board::Ad5x, Board::Creator5, Board::Creator5Pro})
         CHECK(info(b).has_jz_pwm_piezo);
     for (Board b :
-         {Board::Generic, Board::Ad5m, Board::K1, Board::K2, Board::Cc1, Board::SnapmakerU1})
+         {Board::Generic, Board::Ad5m, Board::K1, Board::K2, Board::Cc1, Board::FlyMiniPad, Board::SnapmakerU1})
         CHECK_FALSE(info(b).has_jz_pwm_piezo);
 
     CHECK(info(Board::K2).reduced_effects);
     for (Board b : {Board::Generic, Board::Ad5m, Board::Ad5x, Board::Creator5, Board::Creator5Pro,
-                    Board::K1, Board::Cc1, Board::SnapmakerU1})
+                    Board::K1, Board::Cc1, Board::FlyMiniPad, Board::SnapmakerU1})
         CHECK_FALSE(info(b).reduced_effects);
 
     for (Board b : {Board::Ad5m, Board::Ad5x, Board::Creator5, Board::Creator5Pro})
         CHECK(info(b).firmware_dims_backlight_after_boot);
-    for (Board b : {Board::Generic, Board::K1, Board::K2, Board::Cc1, Board::SnapmakerU1})
+    for (Board b : {Board::Generic, Board::K1, Board::K2, Board::Cc1, Board::FlyMiniPad, Board::SnapmakerU1})
         CHECK_FALSE(info(b).firmware_dims_backlight_after_boot);
 
     CHECK(std::string(info(Board::SnapmakerU1).firmware_package_dir) == "/oem/apps/helixscreen");
     CHECK(std::string(info(Board::SnapmakerU1).installer_root) == "/userdata/helixscreen");
+    CHECK(std::string(info(Board::FlyMiniPad).installer_root) == "/data/helixscreen");
     for (Board b : {Board::Generic, Board::Ad5m, Board::Ad5x, Board::Creator5, Board::Creator5Pro,
-                    Board::K1, Board::K2, Board::Cc1})
+                    Board::K1, Board::K2, Board::Cc1, Board::FlyMiniPad})
         CHECK(info(b).firmware_package_dir == nullptr);
 
     CHECK(std::string(info(Board::Ad5x).legacy_release_asset) == "ad5x");
     CHECK(std::string(info(Board::K1).legacy_release_asset) == "k1");
     CHECK(std::string(info(Board::Ad5m).legacy_release_asset) == "ad5m");
     CHECK(std::string(info(Board::Cc1).legacy_release_asset) == "cc1");
+    CHECK(std::string(info(Board::FlyMiniPad).legacy_release_asset) == "cc1");
     for (Board b :
          {Board::Generic, Board::Creator5, Board::Creator5Pro, Board::K2, Board::SnapmakerU1})
         CHECK(info(b).legacy_release_asset == nullptr);
@@ -252,18 +288,19 @@ TEST_CASE("board rows carry the spec's values", "[board]") {
     // its backlight.
     CHECK(info(Board::Ad5m).sysfs_pwm_buzzer);
     for (Board b : {Board::Generic, Board::Ad5x, Board::Creator5, Board::Creator5Pro, Board::K1,
-                    Board::K2, Board::Cc1, Board::SnapmakerU1})
+                    Board::K2, Board::Cc1, Board::FlyMiniPad, Board::SnapmakerU1})
         CHECK_FALSE(info(b).sysfs_pwm_buzzer);
 
     // Only the AD5M's firmware leaves DHCP on a Wi-Fi join it did not make to nobody.
     CHECK(info(Board::Ad5m).app_starts_wifi_dhcp);
     for (Board b : {Board::Generic, Board::Ad5x, Board::Creator5, Board::Creator5Pro, Board::K1,
-                    Board::K2, Board::Cc1, Board::SnapmakerU1})
+                    Board::K2, Board::Cc1, Board::FlyMiniPad, Board::SnapmakerU1})
         CHECK_FALSE(info(b).app_starts_wifi_dhcp);
 
     CHECK(std::string(info(Board::Generic).display_name).empty());
     CHECK(std::string(info(Board::Creator5Pro).display_name) == "FlashForge Creator 5 Pro");
     CHECK(std::string(info(Board::Cc1).display_name) == "Elegoo Centauri Carbon");
+    CHECK(std::string(info(Board::FlyMiniPad).display_name) == "Mellow FLY Mini Pad");
 }
 
 TEST_CASE("the override wins and a fixture resets it", "[board]") {

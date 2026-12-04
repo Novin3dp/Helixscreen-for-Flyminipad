@@ -8,8 +8,8 @@
 using helix::release_page_url;
 
 namespace {
-constexpr const char* kTagBase = "https://github.com/prestonbrown/helixscreen/releases/tag/";
-constexpr const char* kLatest = "https://github.com/prestonbrown/helixscreen/releases/latest";
+constexpr const char* kTagBase = "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/tag/";
+constexpr const char* kLatest = "https://github.com/Novin3dp/Helixscreen-for-Flyminipad/releases/latest";
 } // namespace
 
 TEST_CASE("release_page_url: the offered release's tag page", "[release_page]") {

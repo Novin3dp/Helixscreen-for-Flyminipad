@@ -18,6 +18,7 @@ enum class Board {
     K1, ///< K1, K1C, K1 Max
     K2, ///< K2, K2 Pro, K2 Plus
     Cc1,
+    FlyMiniPad, ///< Mellow FLY Mini Pad running FlyOS-Fast.
     SnapmakerU1, ///< Keep last: kBoardCount is derived from it.
 };
 
@@ -54,6 +55,7 @@ struct Info {
 /// What decided a resolve(): the strongest signal that named the board.
 enum class Evidence {
     PlatformKey,           ///< the key alone names the board (or no board: Generic)
+    FlyOsFast,              ///< FlyOS-Fast's exact /etc/os-release ID
     CosmosHost,            ///< an OpenCentauri COSMOS host
     Ad5mFirmware,          ///< an AD5M firmware's tree
     UserResourcePartition, ///< the Centauri Carbon's /user-resource partition
@@ -79,11 +81,12 @@ Resolution resolve_with_evidence(const std::string& platform_key,
                                  const std::string& package_asset = "");
 
 /// The board a build with platform key @p platform_key is on. "ad5m", "ad5x", "k1", "k2",
-/// "cc1" and "snapmaker-u1" map to their board with no filesystem access, and every other
+/// "cc1", "flyminipad" and "snapmaker-u1" map to their board with no filesystem access;
+/// every other key
 /// key except "mips" and "armv7" is Generic. For "mips" the FlashForge machine id names
 /// Ad5x, Creator5 or Creator5Pro; otherwise a FlashForge mod tree without a machine id (the
 /// Forge-X chroot) is an Ad5x; otherwise the board is a K1. For "armv7", strongest evidence
-/// first: an OpenCentauri COSMOS host (elegoo_cosmos_host) is a Cc1, a host with an AD5M
+/// first: FlyOS-Fast (ID=flyos-fast) is a FlyMiniPad, then an OpenCentauri COSMOS host
 /// firmware's tree (FlashForge stock, ZMOD, Forge-X, Klipper Mod) an Ad5m, a host with only
 /// the Centauri Carbon's /user-resource partition a Cc1; a host with none is the board
 /// whose package @p package_asset names (the install's release_info.json asset_name), and
