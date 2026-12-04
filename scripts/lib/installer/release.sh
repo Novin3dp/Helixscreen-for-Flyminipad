@@ -25,15 +25,17 @@ if [ -z "${_HELIX_BUNDLED_INSTALLER:-}" ]; then
     . "$_helix_release_sh/signature.sh"
 fi
 
-# R2 CDN configuration (overridable via environment)
-: "${R2_BASE_URL:=https://releases.helixscreen.org}"
+# Fork releases are read from GitHub unless the operator explicitly configures a fork-owned CDN.
+# Never silently fall back to the upstream project's CDN.
+: "${R2_BASE_URL:=}"
 # Whether R2_CHANNEL arrived from the environment (as opposed to the default
 # below). resolve_update_channel() must not override the operator's choice.
 _R2_CHANNEL_FROM_ENV="${R2_CHANNEL:+yes}"
 : "${R2_CHANNEL:=stable}"
 
-# Plain HTTP endpoint for systems without SSL (K1, AD5M BusyBox wget)
-: "${HTTP_BASE_URL:=http://dl.helixscreen.org}"
+# Optional plain-HTTP mirror for systems without SSL. Keep empty unless a fork-owned
+# mirror serving signed channel manifests and pinned verifiers has been configured.
+: "${HTTP_BASE_URL:=}"
 
 # Cached manifest from R2 (set by get_latest_version, consumed by download_release)
 _R2_MANIFEST=""
