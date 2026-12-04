@@ -81,7 +81,8 @@ Resolution resolve_with_evidence(const std::string& platform_key,
                                  const std::string& package_asset = "");
 
 /// The board a build with platform key @p platform_key is on. "ad5m", "ad5x", "k1", "k2",
-/// "cc1", "flyminipad" and "snapmaker-u1" map to their board with no filesystem access, and every other
+/// "cc1", "flyminipad" and "snapmaker-u1" map to their board with no filesystem access;
+/// every other key
 /// key except "mips" and "armv7" is Generic. For "mips" the FlashForge machine id names
 /// Ad5x, Creator5 or Creator5Pro; otherwise a FlashForge mod tree without a machine id (the
 /// Forge-X chroot) is an Ad5x; otherwise the board is a K1. For "armv7", strongest evidence

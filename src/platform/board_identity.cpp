@@ -154,6 +154,8 @@ Resolution resolve_with_evidence(const std::string& platform_key, const std::str
         return {Board::K2, Evidence::PlatformKey};
     if (platform_key == "cc1")
         return {Board::Cc1, Evidence::PlatformKey};
+    if (platform_key == "flyminipad")
+        return {Board::FlyMiniPad, Evidence::PlatformKey};
     if (platform_key == "snapmaker-u1")
         return {Board::SnapmakerU1, Evidence::PlatformKey};
     if (platform_key == "armv7") {

@@ -32,7 +32,7 @@ using helix::test::make_flashforge_layout;
 TEST_CASE("only FlashForge firmware re-asserts brightness after boot", "[board]") {
     for (Board b : {Board::Ad5m, Board::Ad5x, Board::Creator5, Board::Creator5Pro})
         CHECK(info(b).firmware_dims_backlight_after_boot);
-    for (Board b : {Board::Cc1, Board::K1, Board::K2, Board::SnapmakerU1, Board::Generic})
+    for (Board b : {Board::Cc1, Board::FlyMiniPad, Board::K1, Board::K2, Board::SnapmakerU1, Board::Generic})
         CHECK_FALSE(info(b).firmware_dims_backlight_after_boot);
 }
 

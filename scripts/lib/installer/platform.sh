@@ -1263,6 +1263,7 @@ set_install_paths() {
         KLIPPER_GROUP="root"
         KLIPPER_HOME="/root"
         KLIPPER_CONFIG_DIR="/data/helixscreen-state/config"
+        INIT_SYSTEM="systemd"
         SERVICE_NAME="helixscreen-flyminipad"
         log_info "Platform: Mellow FLY Mini Pad (FlyOS-Fast)"
         log_info "Install directory: ${INSTALL_DIR}"
